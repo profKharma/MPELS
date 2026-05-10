@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MPEL System | Home</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: Arial, Helvetica, sans-serif;
+    }
+
+    body {
+      background: #f1f5f9;
+      min-height: 100vh;
+      display: flex;
+    }
+
+    .sidebar {
+      width: 260px;
+      background: linear-gradient(180deg, #0f172a, #1e293b);
+      color: white;
+      padding: 24px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      box-shadow: 8px 0 30px rgba(15, 23, 42, 0.15);
+    }
+
+    .logo {
+      text-align: center;
+      padding: 20px 10px 30px;
+      border-bottom: 1px solid rgba(255,255,255,0.1);
+      margin-bottom: 10px;
+    }
+
+    .logo h2 {
+      font-size: 26px;
+      color: #60a5fa;
+    }
+
+    .logo p {
+      font-size: 13px;
+      color: #cbd5e1;
+      margin-top: 5px;
+    }
+
+    .menu-item {
+      padding: 14px 16px;
+      border-radius: 14px;
+      cursor: pointer;
+      transition: 0.3s;
+      color: #e2e8f0;
+      font-weight: 600;
+    }
+
+    .menu-item:hover,
+    .menu-item.active {
+      background: rgba(37, 99, 235, 0.2);
+      color: #ffffff;
+      transform: translateX(4px);
+    }
+
+    .main {
+      flex: 1;
+      padding: 28px;
+    }
+
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 28px;
+      gap: 20px;
+    }
+
+    .topbar h1 {
+      color: #0f172a;
+      font-size: 30px;
+    }
+
+    .user-box {
+      background: white;
+      padding: 12px 18px;
+      border-radius: 14px;
+      box-shadow: 0 10px 25px rgba(15, 23, 42, 0.06);
+      font-weight: bold;
+      color: #334155;
+    }
+
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 20px;
+      margin-bottom: 28px;
+    }
+
+    .card {
+      background: white;
+      padding: 22px;
+      border-radius: 20px;
+      box-shadow: 0 12px 30px rgba(15, 23, 42, 0.06);
+      transition: 0.3s;
+    }
+
+    .card:hover {
+      transform: translateY(-6px);
+    }
+
+    .card h3 {
+      color: #475569;
+      margin-bottom: 10px;
+      font-size: 15px;
+    }
+
+    .card .number {
+      font-size: 32px;
+      font-weight: bold;
+      color: #2563eb;
+    }
+
+    .content-grid {
+      display: grid;
+      grid-template-columns: 2fr 1fr;
+      gap: 22px;
+    }
+
+    .panel {
+      background: white;
+      border-radius: 20px;
+      padding: 22px;
+      box-shadow: 0 12px 30px rgba(15, 23, 42, 0.06);
+    }
+
+    .panel h3 {
+      margin-bottom: 18px;
+      color: #0f172a;
+    }
+
+    .activity-item {
+      padding: 14px 0;
+      border-bottom: 1px solid #e2e8f0;
+      color: #475569;
+    }
+
+    .activity-item:last-child {
+      border-bottom: none;
+    }
+
+    .quick-actions button {
+      width: 100%;
+      margin-bottom: 12px;
+      padding: 13px;
+      border: none;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #2563eb, #1d4ed8);
+      color: white;
+      font-weight: bold;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+
+    .quick-actions button:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 20px rgba(37, 99, 235, 0.2);
+    }
+
+    .mobile-toggle {
+      display: none;
+      background: #2563eb;
+      color: white;
+      border: none;
+      padding: 10px 14px;
+      border-radius: 10px;
+      cursor: pointer;
+    }
+
+    @media (max-width: 900px) {
+      .content-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 768px) {
+      body {
+        flex-direction: column;
+      }
+
+      .sidebar {
+        width: 100%;
+        display: none;
+      }
+
+      .sidebar.show {
+        display: flex;
+      }
+
+      .mobile-toggle {
+        display: inline-block;
+      }
+
+      .topbar {
+        flex-wrap: wrap;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="sidebar" id="sidebar">
+    <div class="logo">
+      <h2>MPEL</h2>
+      <p>Library System</p>
+    </div>
+
+    <div class="menu-item active" onclick="showSection('Dashboard', this)">Dashboard</div>
+    <div class="menu-item" onclick="goToBooks(this)">Manage Books</div>
+    <div class="menu-item" onclick="showSection('Manage Supplies', this)">Manage Supplies</div>
+    <div class="menu-item" onclick="showSection('Manage Members', this)">Manage Members</div>
+    <div class="menu-item" onclick="showSection('Issue Book', this)">Issue Book</div>
+    <div class="menu-item" onclick="showSection('Return Book', this)">Return Book</div>
+    <div class="menu-item" onclick="showSection('Generate Report', this)">Generate Report</div>
+    <div class="menu-item" onclick="logout()">Log out</div>
+  </div>
+
+  <div class="main">
+    <div class="topbar">
+      <div>
+        <button class="mobile-toggle" onclick="toggleSidebar()">☰ Menu</button>
+        <h1 id="pageTitle">Dashboard</h1>
+      </div>
+      <div class="user-box" id="userBox">Welcome to MPEL</div>
+      <button class="btn-logout" id="logoutBtn" style="background: #ef4444; color: white; border: none; padding: 10px 16px; border-radius: 8px; cursor: pointer; font-weight: 600;">Logout</button>
+    </div>
+
+    <div class="cards">
+      <div class="card" data-card="enrollments">
+        <h3>My Enrollments</h3>
+        <div class="card-number">0</div>
+      </div>
+      <div class="card" data-card="programs">
+        <h3>Available Programs</h3>
+        <div class="card-number">0</div>
+      </div>
+      <div class="card" data-card="courses">
+        <h3>Total Courses</h3>
+        <div class="card-number">0</div>
+      </div>
+      <div class="card">
+        <h3>In Progress</h3>
+        <div class="card-number">0</div>
+      </div>
+    </div>
+
+    <div class="content-grid">
+      <!-- <div class="panel">
+        <h3>Recent Activity</h3>
+        <div class="activity-item">Book “Introduction to Databases” was issued to John Brown.</div>
+        <div class="activity-item">3 new books were added to the catalog today.</div>
+        <div class="activity-item">Member registration completed for Alicia Grant.</div>
+        <div class="activity-item">Stationery supply count updated by Admin.</div>
+      </div> -->
+
+
+    </div>
+  </div>
+
+  <script>
+    function toggleSidebar() {
+      document.getElementById('sidebar').classList.toggle('show');
+    }
+
+    function showSection(title, elem) {
+      document.getElementById('pageTitle').textContent = title;
+      document.querySelectorAll('.menu-item').forEach(item => item.classList.remove('active'));
+      elem.classList.add('active');
+    }
+
+    function goToBooks(elem) {
+      showSection('Manage Books', elem);
+      window.location.href = 'manage-books.html';
+    }
+
+    function logout() {
+      window.location.href = 'login.html';
+    }
+
+    document.getElementById('logoutBtn').addEventListener('click', function() {
+      window.location.href = 'login.html';
+    });
+  </script>
+</body>
+</html>

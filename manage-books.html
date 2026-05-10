@@ -1,0 +1,653 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MPEL System | Manage Programs</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: Arial, Helvetica, sans-serif;
+    }
+
+    body {
+      background: #f1f5f9;
+      min-height: 100vh;
+      display: flex;
+    }
+
+    .sidebar {
+      width: 260px;
+      background: linear-gradient(180deg, #0f172a, #1e293b);
+      color: white;
+      padding: 24px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      box-shadow: 8px 0 30px rgba(15, 23, 42, 0.15);
+    }
+
+    .logo {
+      text-align: center;
+      padding: 20px 10px 30px;
+      border-bottom: 1px solid rgba(255,255,255,0.1);
+      margin-bottom: 10px;
+    }
+
+    .logo h2 {
+      font-size: 26px;
+      color: #60a5fa;
+    }
+
+    .logo p {
+      font-size: 13px;
+      color: #cbd5e1;
+      margin-top: 5px;
+    }
+
+    .menu-item {
+      padding: 14px 16px;
+      border-radius: 14px;
+      cursor: pointer;
+      transition: 0.3s;
+      color: #e2e8f0;
+      font-weight: 600;
+    }
+
+    .menu-item:hover,
+    .menu-item.active {
+      background: rgba(37, 99, 235, 0.2);
+      color: #ffffff;
+      transform: translateX(4px);
+    }
+
+    .main {
+      flex: 1;
+      padding: 28px;
+    }
+
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 24px;
+      flex-wrap: wrap;
+      gap: 15px;
+    }
+
+    .topbar h1 {
+      color: #0f172a;
+      font-size: 30px;
+    }
+
+    .toolbar {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .toolbar input {
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 1px solid #cbd5e1;
+      min-width: 240px;
+      outline: none;
+    }
+
+    .file-input-wrapper {
+      position: relative;
+      overflow: hidden;
+      display: inline-block;
+    }
+
+    .file-input-wrapper input[type="file"] {
+      position: absolute;
+      left: -9999px;
+    }
+
+    .file-input-label {
+      display: inline-block;
+      padding: 12px 18px;
+      border: none;
+      border-radius: 12px;
+      background: #e2e8f0;
+      color: #0f172a;
+      font-weight: bold;
+      cursor: pointer;
+      transition: 0.3s;
+      font-size: 14px;
+    }
+
+    .file-input-label:hover {
+      background: #cbd5e1;
+      transform: translateY(-2px);
+    }
+
+    .toolbar button {
+      padding: 12px 18px;
+      border: none;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #2563eb, #1d4ed8);
+      color: white;
+      font-weight: bold;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+
+    .toolbar button:hover {
+      transform: translateY(-2px);
+    }
+
+    .book-form,
+    .book-table {
+      background: white;
+      border-radius: 20px;
+      padding: 22px;
+      box-shadow: 0 12px 30px rgba(15, 23, 42, 0.06);
+      margin-bottom: 22px;
+    }
+
+    .book-form h3,
+    .book-table h3 {
+      margin-bottom: 18px;
+      color: #0f172a;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 16px;
+      margin-bottom: 16px;
+    }
+
+    .form-group label {
+      display: block;
+      margin-bottom: 7px;
+      font-size: 14px;
+      font-weight: bold;
+      color: #334155;
+    }
+
+    .form-group input,
+    .form-group select {
+      width: 100%;
+      padding: 12px 13px;
+      border-radius: 12px;
+      border: 1px solid #cbd5e1;
+      outline: none;
+    }
+
+    .form-group input:focus,
+    .form-group select:focus {
+      border-color: #2563eb;
+      box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.12);
+    }
+
+    .form-actions {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 28px;
+      padding-bottom: 20px;
+      border-bottom: 1px solid #e2e8f0;
+    }
+
+    .form-actions button {
+      padding: 12px 20px;
+      border: none;
+      border-radius: 12px;
+      font-weight: bold;
+      cursor: pointer;
+      transition: 0.3s;
+      font-size: 14px;
+    }
+
+    .primary-btn {
+      background: linear-gradient(135deg, #2563eb, #1d4ed8);
+      color: white;
+    }
+
+    .secondary-btn {
+      background: #e2e8f0;
+      color: #0f172a;
+    }
+
+    .primary-btn:hover,
+    .secondary-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(37, 99, 235, 0.15);
+    }
+
+    .form-actions button:hover {
+      transform: translateY(-2px);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      overflow: hidden;
+    }
+
+    thead {
+      background: #eff6ff;
+    }
+
+    th, td {
+      padding: 14px;
+      text-align: left;
+      border-bottom: 1px solid #e2e8f0;
+      font-size: 14px;
+    }
+
+    td button {
+      margin-right: 8px;
+      padding: 8px 12px;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 12px;
+      font-weight: bold;
+      transition: 0.3s;
+    }
+
+    td button:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+    }
+
+    .edit-btn {
+      background: #dbeafe;
+      color: #1d4ed8;
+    }
+
+    .delete-btn {
+      background: #fee2e2;
+      color: #b91c1c;
+    }
+
+    .edit-btn:hover {
+      background: #bfdbfe;
+    }
+
+    .delete-btn:hover {
+      background: #fecaca;
+    }
+
+    .status {
+      padding: 6px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: bold;
+      display: inline-block;
+    }
+
+    .inline-flex-group {
+      display: flex;
+      gap: 12px;
+      align-items: flex-end;
+    }
+
+    .inline-flex-group input {
+      flex: 1;
+      min-width: 150px;
+    }
+
+    .inline-flex-group button {
+      padding: 12px 18px;
+      border: none;
+      border-radius: 12px;
+      font-weight: bold;
+      cursor: pointer;
+      transition: 0.3s;
+      font-size: 14px;
+      white-space: nowrap;
+    }
+
+    .inline-flex-group button:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.15);
+    }
+
+    .inline-flex-group select {
+      flex: 1;
+      min-width: 150px;
+      padding: 12px 13px;
+      border-radius: 12px;
+      border: 1px solid #cbd5e1;
+      outline: none;
+      cursor: pointer;
+    }
+
+    .inline-flex-group select:focus {
+      border-color: #2563eb;
+      box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.12);
+    }
+
+    .available {
+      background: #dcfce7;
+      color: #166534;
+    }
+
+    .issued {
+      background: #fef3c7;
+      color: #92400e;
+    }
+
+    .mobile-toggle {
+      display: none;
+      background: #2563eb;
+      color: white;
+      border: none;
+      padding: 10px 14px;
+      border-radius: 10px;
+      cursor: pointer;
+    }
+
+    @media (max-width: 768px) {
+      body {
+        flex-direction: column;
+      }
+
+      .sidebar {
+        width: 100%;
+        display: none;
+      }
+
+      .sidebar.show {
+        display: flex;
+      }
+
+      .mobile-toggle {
+        display: inline-block;
+      }
+
+      .book-table {
+        overflow-x: auto;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="sidebar" id="sidebar">
+    <div class="logo">
+      <h2>MPEL</h2>
+      <p>Library System</p>
+    </div>
+
+    <div class="menu-item" onclick="window.location.href='home.html'">Dashboard</div>
+    <div class="menu-item active">Manage Books</div>
+    <div class="menu-item" onclick="alert('Manage Supplies page coming next.')">Manage Supplies</div>
+    <div class="menu-item" onclick="alert('Manage Members page coming next.')">Manage Members</div>
+    <div class="menu-item" onclick="alert('Issue Book page coming next.')">Issue Book</div>
+    <div class="menu-item" onclick="alert('Return Book page coming next.')">Return Book</div>
+    <div class="menu-item" onclick="window.location.href='login.html'">Log out</div>
+  </div>
+
+  <div class="main">
+    <div class="topbar">
+      <div>
+        <button class="mobile-toggle" onclick="toggleSidebar()">☰ Menu</button>
+        <h1>Manage Books</h1>
+      </div>
+
+      <div class="toolbar">
+        <input type="text" id="searchInput" placeholder="Search books..." />
+        <div class="file-input-wrapper">
+          <input type="file" id="bulkUpload" accept=".xlsx,.xls" />
+          <label for="bulkUpload" class="file-input-label">📁 Upload File</label>
+        </div>
+        <button type="button" class="primary-btn" onclick="clearForm()">New Book</button>
+      </div>
+    </div>
+
+    <div class="book-form" id="bookFormSection">
+      <h3>Add / Edit Book</h3>
+      <div class="form-grid">
+        <div class="form-group">
+          <label>Title</label>
+          <input type="text" id="title" placeholder="Enter book title" />
+        </div>
+        <div class="form-group">
+          <label>Author</label>
+          <input type="text" id="author" placeholder="Enter author name" />
+        </div>
+        <div class="form-group">
+          <label>ISBN</label>
+          <input type="text" id="isbn" placeholder="Enter ISBN" />
+        </div>
+        <div class="form-group">
+          <label>Category</label>
+          <select id="category"></select>
+        </div>
+        <div class="form-group">
+          <label>Status</label>
+          <select id="status">
+            <option>Available</option>
+            <option>Issued</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="form-actions">
+        <button class="primary-btn" type="button" onclick="addBook()">Save Book</button>
+        <button class="secondary-btn" type="button" onclick="clearForm()">Clear</button>
+      </div>
+
+      <div class="form-grid">
+        <div class="form-group">
+          <label>Add Category</label>
+          <div class="inline-flex-group">
+            <input type="text" id="newCategory" placeholder="New category" />
+            <button class="secondary-btn" type="button" onclick="addCategory()">Add</button>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Remove Category</label>
+          <div class="inline-flex-group">
+            <select id="removeCategory"></select>
+            <button class="secondary-btn" type="button" onclick="removeCategory()">Remove</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="book-table">
+      <h3>Book Records</h3>
+      <table id="booksTable">
+        <thead>
+          <tr>
+            <th>Title</th>
+            <th>Author</th>
+            <th>ISBN</th>
+            <th>Category</th>
+            <th>Status</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody id="bookList"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <script>
+    let editingRow = null;
+    let categories = JSON.parse(localStorage.getItem('bookCategories')) || ['Hymn books', 'Song books', 'Bible', 'Lesson Book', 'Workbook', 'Prophecies', 'Bible concordance', 'Story Books'];
+
+    function updateCategorySelects() {
+      const categorySelect = document.getElementById('category');
+      const removeSelect = document.getElementById('removeCategory');
+      if (!categorySelect || !removeSelect) return;
+
+      categorySelect.innerHTML = '<option value="">Select category</option>';
+      removeSelect.innerHTML = '<option value="">Select category to remove</option>';
+
+      categories.forEach(cat => {
+        const option = document.createElement('option');
+        option.value = cat;
+        option.textContent = cat;
+        categorySelect.appendChild(option);
+
+        const removeOption = document.createElement('option');
+        removeOption.value = cat;
+        removeOption.textContent = cat;
+        removeSelect.appendChild(removeOption);
+      });
+
+      localStorage.setItem('bookCategories', JSON.stringify(categories));
+    }
+
+    function addCategory() {
+      const newCategory = document.getElementById('newCategory').value.trim();
+      if (newCategory && !categories.includes(newCategory)) {
+        categories.push(newCategory);
+        updateCategorySelects();
+        document.getElementById('newCategory').value = '';
+        alert('Category added successfully.');
+      } else {
+        alert('Category already exists or is empty.');
+      }
+    }
+
+    function removeCategory() {
+      const catToRemove = document.getElementById('removeCategory').value;
+      if (catToRemove) {
+        categories = categories.filter(cat => cat !== catToRemove);
+        updateCategorySelects();
+        alert('Category removed successfully.');
+      }
+    }
+
+    function handleBulkUpload(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        const data = new Uint8Array(e.target.result);
+        const workbook = XLSX.read(data, { type: 'array' });
+        const sheetName = workbook.SheetNames[0];
+        const worksheet = workbook.Sheets[sheetName];
+        const jsonData = XLSX.utils.sheet_to_json(worksheet);
+
+        jsonData.forEach(book => {
+          const title = book.Title || book.title;
+          const author = book.Author || book.author;
+          const isbn = book.ISBN || book.isbn;
+          const category = book.Category || book.category;
+          const status = book.Status || book.status || 'Available';
+
+          if (title && author && isbn && category) {
+            const statusClass = status === 'Available' ? 'available' : 'issued';
+            const rowHTML = `
+              <td>${title}</td>
+              <td>${author}</td>
+              <td>${isbn}</td>
+              <td>${category}</td>
+              <td><span class="status ${statusClass}">${status}</span></td>
+              <td>
+                <button class="edit-btn" onclick="editBook(this)">Edit</button>
+                <button class="delete-btn" onclick="deleteBook(this)">Delete</button>
+              </td>
+            `;
+            const row = document.createElement('tr');
+            row.innerHTML = rowHTML;
+            document.getElementById('bookList').appendChild(row);
+          }
+        });
+
+        alert('Bulk upload completed.');
+      };
+      reader.readAsArrayBuffer(file);
+    }
+
+    function addBook() {
+      const title = document.getElementById('title').value.trim();
+      const author = document.getElementById('author').value.trim();
+      const isbn = document.getElementById('isbn').value.trim();
+      const category = document.getElementById('category').value;
+      const status = document.getElementById('status').value;
+
+      if (!title || !author || !isbn || !category || !status) {
+        alert('Please fill in all fields.');
+        return;
+      }
+
+      const statusClass = status === 'Available' ? 'available' : 'issued';
+      const rowHTML = `
+        <td>${title}</td>
+        <td>${author}</td>
+        <td>${isbn}</td>
+        <td>${category}</td>
+        <td><span class="status ${statusClass}">${status}</span></td>
+        <td>
+          <button class="edit-btn" onclick="editBook(this)">Edit</button>
+          <button class="delete-btn" onclick="deleteBook(this)">Delete</button>
+        </td>
+      `;
+
+      if (editingRow) {
+        editingRow.innerHTML = rowHTML;
+        editingRow = null;
+      } else {
+        const row = document.createElement('tr');
+        row.innerHTML = rowHTML;
+        document.getElementById('bookList').appendChild(row);
+      }
+
+      clearForm();
+      alert('Book saved successfully.');
+    }
+
+    function clearForm() {
+      document.getElementById('title').value = '';
+      document.getElementById('author').value = '';
+      document.getElementById('isbn').value = '';
+      document.getElementById('category').value = '';
+      document.getElementById('status').value = 'Available';
+      editingRow = null;
+    }
+
+    function editBook(button) {
+      const row = button.closest('tr');
+      const cells = row.querySelectorAll('td');
+
+      document.getElementById('title').value = cells[0].textContent;
+      document.getElementById('author').value = cells[1].textContent;
+      document.getElementById('isbn').value = cells[2].textContent;
+      document.getElementById('category').value = cells[3].textContent;
+      document.getElementById('status').value = cells[4].textContent.trim();
+
+      editingRow = row;
+    }
+
+    function deleteBook(button) {
+      if (confirm('Are you sure you want to delete this book?')) {
+        button.closest('tr').remove();
+      }
+    }
+
+    function searchBooks() {
+      const input = document.getElementById('searchInput').value.toLowerCase();
+      const rows = document.querySelectorAll('#bookList tr');
+
+      rows.forEach(row => {
+        const text = row.textContent.toLowerCase();
+        row.style.display = text.includes(input) ? '' : 'none';
+      });
+    }
+
+    function toggleSidebar() {
+      document.getElementById('sidebar').classList.toggle('show');
+    }
+
+    document.addEventListener('DOMContentLoaded', function() {
+      updateCategorySelects();
+      document.getElementById('bulkUpload').addEventListener('change', handleBulkUpload);
+      document.getElementById('searchInput').addEventListener('input', searchBooks);
+    });
+  </script>
+</body>
+</html>
